@@ -1,73 +1,23 @@
-# Welcome to your Lovable project
+# EcoTrack Frontend
 
-## Project info
+Pure frontend web application for **EcoTrack** — an AI-powered carbon footprint monitoring platform built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS 4**, **shadcn/ui**, and **shadcn Charts**.
 
-**URL**: https://lovable.dev/projects/2306f1d3-a3a7-417f-a400-a1d0022811ef
+> Backend services and APIs live in a separate repository; this repo contains only the Next.js frontend.
 
-## How can I edit this code?
+## Tech Stack
 
-There are several ways of editing your application.
+- **Framework:** Next.js 16 (App Router, Turbopack)
+- **UI & Runtime:** React 19, TypeScript 5.9
+- **Styling:** Tailwind CSS 4 (`@tailwindcss/postcss`, `tw-animate-css`)
+- **UI Component Library:** shadcn/ui (Radix UI primitives, `lucide-react`, `sonner`)
+- **Charts:** shadcn/ui Charts (`ChartContainer`, `ChartTooltip`, `ChartLegend`)
+- **Client State & Validation:** TanStack Query v5, React Hook Form, Zod v4
 
-**Use Lovable**
+## Scripts
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/2306f1d3-a3a7-417f-a400-a1d0022811ef) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```bash
+npm run dev     # Start Next.js dev server on http://0.0.0.0:3000
+npm run build   # Create production Next.js build
+npm run start   # Start production server on port 3000
+npm run lint    # Run ESLint
 ```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/2306f1d3-a3a7-417f-a400-a1d0022811ef) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)

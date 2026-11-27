@@ -1,12 +1,15 @@
-import { 
-  LayoutDashboard, 
-  FileText, 
-  Plug, 
-  AlertTriangle, 
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  LayoutDashboard,
+  FileText,
+  Plug,
+  AlertTriangle,
   Settings,
-  Leaf
+  Leaf,
 } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
 import {
   Sidebar,
   SidebarContent,
@@ -50,16 +53,15 @@ const navigationItems = [
 
 export function AppSidebar() {
   const { state } = useSidebar();
-  const location = useLocation();
-  const currentPath = location.pathname;
+  const pathname = usePathname();
 
-  const isActive = (path: string) => currentPath === path;
+  const isActive = (path: string) => pathname === path;
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border p-4">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+        <Link href="/" className="flex items-center gap-2">
+          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center shrink-0">
             <Leaf className="w-5 h-5 text-white" />
           </div>
           {state === "expanded" && (
@@ -67,7 +69,7 @@ export function AppSidebar() {
               EcoTrack
             </span>
           )}
-        </div>
+        </Link>
       </SidebarHeader>
 
       <SidebarContent>
@@ -78,20 +80,21 @@ export function AppSidebar() {
               {navigationItems.map((item) => {
                 const IconComponent = item.icon;
                 const active = isActive(item.url);
-                
+
                 return (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton 
+                    <SidebarMenuButton
                       asChild
                       isActive={active}
+                      tooltip={item.title}
                     >
-                      <NavLink 
-                        to={item.url} 
+                      <Link
+                        href={item.url}
                         className="flex items-center gap-3 w-full"
                       >
                         <IconComponent className="w-4 h-4" />
-                        {state === "expanded" && <span>{item.title}</span>}
-                      </NavLink>
+                        <span>{item.title}</span>
+                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 );
