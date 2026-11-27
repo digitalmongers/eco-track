@@ -11,7 +11,9 @@ export default function DashboardGroupLayout({
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset className="min-h-screen bg-background">
-        {children}
+        <main id="main-content" className="flex-1 flex flex-col">
+          {children}
+        </main>
       </SidebarInset>
     </SidebarProvider>
   );

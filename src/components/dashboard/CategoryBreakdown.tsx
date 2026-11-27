@@ -1,7 +1,6 @@
 "use client";
 
 import { Pie, PieChart } from "recharts";
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -15,112 +14,162 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-
-const categoryData = [
-  { category: "energy", name: "Energy", value: 125, fill: "var(--color-energy)" },
-  { category: "travel", name: "Travel", value: 45, fill: "var(--color-travel)" },
-  {
-    category: "logistics",
-    name: "Logistics",
-    value: 78,
-    fill: "var(--color-logistics)",
-  },
-  { category: "others", name: "Others", value: 32, fill: "var(--color-others)" },
-];
+import { Skeleton } from "@/components/ui/skeleton";
+import { SectionInfoTooltip } from "@/components/dashboard/SectionInfoTooltip";
+import type { HomeEnergyBreakdown } from "@/lib/home-energy/types";
 
 const chartConfig = {
   value: {
-    label: "Emissions (t CO₂)",
+    label: "kg CO₂e / mo",
   },
-  energy: {
-    label: "Energy",
+  electricity: {
+    label: "Electricity",
     color: "var(--chart-1)",
   },
-  travel: {
-    label: "Travel",
+  heating: {
+    label: "Heating",
     color: "var(--chart-2)",
   },
-  logistics: {
-    label: "Logistics",
+  cooling: {
+    label: "Cooling",
     color: "var(--chart-3)",
   },
-  others: {
-    label: "Others",
+  appliances: {
+    label: "Appliances",
     color: "var(--chart-4)",
   },
 } satisfies ChartConfig;
 
-const CategoryBreakdown = () => {
-  const total = categoryData.reduce((sum, item) => sum + item.value, 0);
+interface CategoryBreakdownProps {
+  breakdown?: HomeEnergyBreakdown;
+  subtitle?: string;
+  isLoading?: boolean;
+  compact?: boolean;
+}
+
+const CategoryBreakdown = ({
+  breakdown,
+  subtitle = "Latest monthly breakdown (kg CO₂e)",
+  isLoading = false,
+  compact = false,
+}: CategoryBreakdownProps) => {
+  const segments = breakdown
+    ? [
+        {
+          key: "electricity",
+          name: "Electricity",
+          value: breakdown.electricityKg,
+          fill: "var(--color-electricity)",
+        },
+        {
+          key: "heating",
+          name: "Heating",
+          value: breakdown.heatingKg,
+          fill: "var(--color-heating)",
+        },
+        {
+          key: "cooling",
+          name: "Cooling",
+          value: breakdown.coolingKg,
+          fill: "var(--color-cooling)",
+        },
+        {
+          key: "appliances",
+          name: "Appliances",
+          value: breakdown.appliancesKg,
+          fill: "var(--color-appliances)",
+        },
+      ]
+    : [];
+
+  const total = segments.reduce((sum, item) => sum + item.value, 0);
 
   return (
-    <Card className="card-shadow bg-card border-0">
-      <CardHeader>
-        <CardTitle className="text-lg font-semibold text-card-foreground">
-          Emissions by Category
-        </CardTitle>
-        <CardDescription>
-          Current month breakdown (tonnes CO₂)
-        </CardDescription>
+    <Card className="border border-border bg-card card-shadow">
+      <CardHeader className={compact ? "pb-3" : undefined}>
+        <div className="flex items-center gap-1.5">
+          <CardTitle className="text-base font-semibold text-card-foreground">
+            Home Energy Breakdown
+          </CardTitle>
+          <SectionInfoTooltip
+            label="Home Energy Breakdown"
+            description="Splits your monthly CO₂e into residual grid electricity, space heating fuel, seasonal AC cooling, and modeled appliances/hot water so you can see which pillar drives your footprint."
+          />
+        </div>
+        <CardDescription>{subtitle}</CardDescription>
       </CardHeader>
 
       <CardContent>
-        <div className="flex flex-col lg:flex-row items-center gap-6">
-          <ChartContainer
-            config={chartConfig}
-            className="mx-auto aspect-square h-64 w-full max-w-[260px]"
-          >
-            <PieChart>
-              <ChartTooltip
-                cursor={false}
-                content={<ChartTooltipContent hideLabel nameKey="category" />}
-              />
-              <Pie
-                data={categoryData}
-                dataKey="value"
-                nameKey="category"
-                innerRadius={45}
-                outerRadius={85}
-                paddingAngle={2}
-                strokeWidth={2}
-              />
-            </PieChart>
-          </ChartContainer>
-
-          <div className="flex-1 w-full space-y-4">
-            {categoryData.map((item) => {
-              const configEntry =
-                chartConfig[item.category as keyof typeof chartConfig];
-              const swatchColor =
-                "color" in configEntry ? configEntry.color : "var(--primary)";
-
-              return (
-                <div
-                  key={item.category}
-                  className="flex items-center justify-between"
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="w-3 h-3 rounded-full shrink-0"
-                      style={{ backgroundColor: swatchColor }}
-                    />
-                    <span className="text-sm font-medium text-card-foreground">
-                      {item.name}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-card-foreground">
-                      {item.value}t
-                    </span>
-                    <Badge variant="secondary" className="text-xs font-normal">
-                      {((item.value / total) * 100).toFixed(1)}%
-                    </Badge>
-                  </div>
-                </div>
-              );
-            })}
+        {isLoading ? (
+          <Skeleton className="h-64 w-full rounded-lg" />
+        ) : !breakdown || total <= 0 ? (
+          <div className="h-64 flex items-center justify-center text-sm text-muted-foreground text-center px-6">
+            Enter monthly energy usage to see your breakdown across electricity,
+            heating, cooling, and appliances.
           </div>
-        </div>
+        ) : (
+          <div
+            className={`flex flex-col ${
+              compact ? "gap-4" : "lg:flex-row items-center gap-6"
+            }`}
+          >
+            <ChartContainer
+              config={chartConfig}
+              className={`mx-auto aspect-square w-full ${
+                compact ? "h-48 max-w-[200px]" : "h-64 max-w-[250px]"
+              }`}
+            >
+              <PieChart>
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent hideLabel nameKey="key" />}
+                />
+                <Pie
+                  data={segments}
+                  dataKey="value"
+                  nameKey="key"
+                  innerRadius={compact ? 38 : 48}
+                  outerRadius={compact ? 72 : 88}
+                  paddingAngle={2}
+                  strokeWidth={2}
+                />
+              </PieChart>
+            </ChartContainer>
+
+            <div className="flex-1 w-full space-y-3">
+              {segments.map((item) => {
+                const entry = chartConfig[item.key as keyof typeof chartConfig];
+                const swatch =
+                  "color" in entry ? entry.color : "var(--primary)";
+                const pct = total > 0 ? ((item.value / total) * 100).toFixed(1) : "0.0";
+
+                return (
+                  <div
+                    key={item.key}
+                    className="flex items-center justify-between gap-3 text-sm"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        aria-hidden="true"
+                        className="size-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: swatch }}
+                      />
+                      <span className="font-medium text-card-foreground truncate">
+                        {item.name}
+                      </span>
+                    </div>
+                    <div className="font-mono text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+                      <span className="font-semibold text-card-foreground">
+                        {item.value.toFixed(1)} kg
+                      </span>{" "}
+                      <span aria-hidden="true">·</span> {pct}%
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

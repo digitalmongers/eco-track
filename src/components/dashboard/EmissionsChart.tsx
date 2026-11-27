@@ -16,81 +16,100 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-
-const emissionsData = [
-  { month: "Jan", thisYear: 145, lastYear: 125 },
-  { month: "Feb", thisYear: 132, lastYear: 118 },
-  { month: "Mar", thisYear: 158, lastYear: 142 },
-  { month: "Apr", thisYear: 167, lastYear: 139 },
-  { month: "May", thisYear: 175, lastYear: 148 },
-  { month: "Jun", thisYear: 184, lastYear: 165 },
-  { month: "Jul", thisYear: 192, lastYear: 178 },
-  { month: "Aug", thisYear: 205, lastYear: 186 },
-  { month: "Sep", thisYear: 198, lastYear: 195 },
-  { month: "Oct", thisYear: 210, lastYear: 201 },
-  { month: "Nov", thisYear: 218, lastYear: 208 },
-  { month: "Dec", thisYear: 225, lastYear: 215 },
-];
+import { Skeleton } from "@/components/ui/skeleton";
+import { SectionInfoTooltip } from "@/components/dashboard/SectionInfoTooltip";
+import { formatMonthLabel } from "@/lib/home-energy/calculator";
+import type { EnergyLogEntry } from "@/lib/home-energy/types";
 
 const chartConfig = {
-  thisYear: {
-    label: "This Year",
+  householdKg: {
+    label: "Your Household (kg CO₂e)",
     color: "var(--chart-1)",
   },
-  lastYear: {
-    label: "Last Year",
-    color: "var(--chart-4)",
+  baselineKg: {
+    label: "Regional Average (kg CO₂e)",
+    color: "var(--chart-5)",
   },
 } satisfies ChartConfig;
 
-const EmissionsChart = () => {
+interface EmissionsChartProps {
+  entries: EnergyLogEntry[];
+  isLoading?: boolean;
+}
+
+const EmissionsChart = ({ entries, isLoading = false }: EmissionsChartProps) => {
+  const chartData = entries.map((entry) => ({
+    month: formatMonthLabel(entry.input.month),
+    householdKg: entry.result.totalMonthlyKg,
+    baselineKg: entry.result.regionalBaselineMonthlyKg,
+  }));
+
   return (
-    <Card className="card-shadow bg-card border-0">
+    <Card className="border border-border bg-card card-shadow">
       <CardHeader>
-        <CardTitle className="text-lg font-semibold text-card-foreground">
-          CO₂ Emissions Trend
-        </CardTitle>
+        <div className="flex items-center gap-1.5">
+          <CardTitle className="text-base font-semibold text-card-foreground">
+            Monthly Home Energy Trend
+          </CardTitle>
+          <SectionInfoTooltip
+            label="Monthly Home Energy Trend"
+            description="Plots your logged monthly home energy emissions over time against the dashed regional household benchmark so you can spot seasonal spikes and track reductions."
+          />
+        </div>
         <CardDescription>
-          Monthly comparison of carbon emissions (tonnes)
+          Logged monthly emissions compared to your regional household average
         </CardDescription>
       </CardHeader>
 
       <CardContent>
-        <ChartContainer config={chartConfig} className="h-80 w-full">
-          <LineChart
-            accessibilityLayer
-            data={emissionsData}
-            margin={{ top: 12, right: 16, left: 4, bottom: 4 }}
-          >
-            <CartesianGrid vertical={false} strokeDasharray="3 3" />
-            <XAxis
-              dataKey="month"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-            />
-            <YAxis tickLine={false} axisLine={false} tickMargin={8} />
-            <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-            <ChartLegend content={<ChartLegendContent />} />
-            <Line
-              type="monotone"
-              dataKey="thisYear"
-              stroke="var(--color-thisYear)"
-              strokeWidth={3}
-              dot={{ fill: "var(--color-thisYear)", r: 4 }}
-              activeDot={{ r: 6 }}
-            />
-            <Line
-              type="monotone"
-              dataKey="lastYear"
-              stroke="var(--color-lastYear)"
-              strokeWidth={2}
-              strokeDasharray="5 5"
-              dot={{ fill: "var(--color-lastYear)", r: 3 }}
-              activeDot={{ r: 5 }}
-            />
-          </LineChart>
-        </ChartContainer>
+        {isLoading ? (
+          <Skeleton className="h-72 w-full rounded-lg" />
+        ) : chartData.length === 0 ? (
+          <div className="h-72 flex items-center justify-center text-sm text-muted-foreground text-center px-6">
+            Log at least one monthly utility bill in the calculator to visualize
+            your home energy trend.
+          </div>
+        ) : (
+          <ChartContainer config={chartConfig} className="h-72 w-full">
+            <LineChart
+              accessibilityLayer
+              data={chartData}
+              margin={{ top: 12, right: 16, left: 0, bottom: 4 }}
+            >
+              <CartesianGrid vertical={false} strokeDasharray="3 3" />
+              <XAxis
+                dataKey="month"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+              />
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                width={44}
+              />
+              <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+              <ChartLegend content={<ChartLegendContent />} />
+              <Line
+                type="monotone"
+                dataKey="householdKg"
+                stroke="var(--color-householdKg)"
+                strokeWidth={2.5}
+                dot={{ fill: "var(--color-householdKg)", r: 4 }}
+                activeDot={{ r: 6 }}
+              />
+              <Line
+                type="monotone"
+                dataKey="baselineKg"
+                stroke="var(--color-baselineKg)"
+                strokeWidth={2}
+                strokeDasharray="5 5"
+                dot={false}
+              />
+            </LineChart>
+          </ChartContainer>
+        )}
       </CardContent>
     </Card>
   );

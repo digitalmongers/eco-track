@@ -1,69 +1,99 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, X, ExternalLink } from "lucide-react";
-import { toast } from "sonner";
+import Link from "next/link";
+import { AlertTriangle, ArrowRight, CheckCircle2, X } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { SectionInfoTooltip } from "@/components/dashboard/SectionInfoTooltip";
+import type { EnergyLogEntry } from "@/lib/home-energy/types";
 
-const AlertBox = () => {
-  const [dismissed, setDismissed] = useState(false);
+interface AlertBoxProps {
+  latestEntry?: EnergyLogEntry;
+  previousEntry?: EnergyLogEntry;
+}
 
-  if (dismissed) return null;
+const AlertBox = ({ latestEntry, previousEntry }: AlertBoxProps) => {
+  const [dismissedId, setDismissedId] = useState<string | null>(null);
+
+  if (!latestEntry || dismissedId === latestEntry.id) {
+    return null;
+  }
+
+  const deltaPercent = previousEntry
+    ? ((latestEntry.result.totalMonthlyKg - previousEntry.result.totalMonthlyKg) /
+        Math.max(1, previousEntry.result.totalMonthlyKg)) *
+      100
+    : latestEntry.result.baselineDeltaPercent;
+
+  const isElevated = deltaPercent > 8;
+  const topRecommendation = latestEntry.result.recommendations[0];
 
   return (
     <Alert
-      variant="destructive"
-      className="p-6 bg-destructive/5 border-destructive/20 border-l-4 border-l-destructive text-card-foreground"
+      variant={isElevated ? "destructive" : "default"}
+      className={
+        isElevated
+          ? "border border-destructive/30 bg-destructive/5 text-card-foreground p-5"
+          : "border border-primary/30 bg-accent/50 text-card-foreground p-5"
+      }
     >
-      <div className="flex items-start gap-4 w-full col-span-2">
-        <div className="p-2 bg-destructive/10 rounded-full shrink-0">
-          <AlertTriangle className="w-5 h-5 text-destructive" />
-        </div>
+      <div className="col-span-2 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div className="flex items-start gap-3.5">
+          <div
+            className={`size-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+              isElevated
+                ? "bg-destructive/12 text-destructive"
+                : "bg-primary/12 text-primary"
+            }`}
+          >
+            {isElevated ? (
+              <AlertTriangle className="size-4" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 className="size-4" aria-hidden="true" />
+            )}
+          </div>
 
-        <div className="flex-1">
-          <AlertTitle className="font-semibold text-card-foreground mb-2">
-            Emission Alert
-          </AlertTitle>
-          <AlertDescription className="text-sm text-muted-foreground mb-4">
-            Emissions up 20% this week. Review logistics costs for potential
-            optimization opportunities.
-          </AlertDescription>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="text-xs"
-              onClick={() =>
-                toast.info(
-                  "Logistics emissions rose 20% this week across regional freight routes."
-                )
-              }
-            >
-              <ExternalLink className="w-3 h-3" />
-              Review Details
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-xs"
-              onClick={() => setDismissed(true)}
-            >
-              Dismiss
-            </Button>
+          <div className="space-y-1">
+            <div className="flex items-center gap-1.5">
+              <AlertTitle className="text-sm font-semibold text-card-foreground">
+                {isElevated
+                  ? `Usage Alert: Monthly emissions rose ${Math.round(deltaPercent)}%`
+                  : `On Track: Your home energy footprint is ${
+                      latestEntry.result.baselineDeltaPercent <= 0
+                        ? `${Math.abs(Math.round(latestEntry.result.baselineDeltaPercent))}% below`
+                        : "tracking close to"
+                    } the regional household baseline`}
+              </AlertTitle>
+              <SectionInfoTooltip
+                label="Household Usage Insight"
+                description="Automatically compares your latest energy reading against your previous month and regional average, highlighting the highest-impact upgrade to lower emissions and bills."
+              />
+            </div>
+            <AlertDescription className="text-sm text-muted-foreground leading-relaxed">
+              {topRecommendation
+                ? `Top next step: ${topRecommendation.title} could save roughly ${topRecommendation.annualKgSaved.toLocaleString()} kg CO₂e and $${topRecommendation.annualCostSavedUsd}/yr.`
+                : "Your home energy profile is highly optimized. Keep logging monthly bills to track seasonal changes."}
+            </AlertDescription>
           </div>
         </div>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 shrink-0"
-          aria-label="Dismiss emission alert"
-          onClick={() => setDismissed(true)}
-        >
-          <X className="w-4 h-4 text-muted-foreground" />
-        </Button>
+        <div className="flex items-center gap-2 shrink-0 sm:ml-4">
+          <Button variant="outline" size="sm" asChild>
+            <Link href={`/calculator?edit=${encodeURIComponent(latestEntry.id)}`}>
+              Simulate Upgrades
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Dismiss insight banner"
+            onClick={() => setDismissedId(latestEntry.id)}
+          >
+            <X className="size-4 text-muted-foreground" aria-hidden="true" />
+          </Button>
+        </div>
       </div>
     </Alert>
   );

@@ -1,49 +1,125 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { Leaf } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+
+const navLinks = [
+  { label: "Home Energy", href: "#home-energy" },
+  { label: "Categories", href: "#categories" },
+  { label: "How It Works", href: "#how-it-works" },
+  { label: "Dashboard", href: "/dashboard" },
+];
 
 const Navigation = () => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border">
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-            <Leaf className="w-5 h-5 text-white" />
-          </div>
-          <span className="text-xl font-bold text-foreground">EcoTrack</span>
+    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+        {/* Zone 1: Single-line brand wordmark */}
+        <Link
+          href="/"
+          className="font-display text-xl font-bold tracking-tight text-foreground whitespace-nowrap shrink-0"
+        >
+          EcoTrack
         </Link>
 
-        <div className="hidden md:flex items-center gap-8">
-          <a
-            href="#features"
-            className="text-sm font-medium text-muted-foreground hover:text-foreground transition-smooth"
-          >
-            Features
-          </a>
-          <a
-            href="#pricing"
-            className="text-sm font-medium text-muted-foreground hover:text-foreground transition-smooth"
-          >
-            Pricing
-          </a>
-          <a
-            href="#testimonials"
-            className="text-sm font-medium text-muted-foreground hover:text-foreground transition-smooth"
-          >
-            Reviews
-          </a>
-        </div>
+        {/* Zone 2: 4 concise single-line navigation links */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex items-center gap-7"
+        >
+          {navLinks.map((item) =>
+            item.href.startsWith("/") ? (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="text-sm font-medium text-muted-foreground hover:text-foreground underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0"
+              >
+                {item.label}
+              </Link>
+            ) : (
+              <a
+                key={item.label}
+                href={item.href}
+                className="text-sm font-medium text-muted-foreground hover:text-foreground underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0"
+              >
+                {item.label}
+              </a>
+            )
+          )}
+        </nav>
 
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" asChild>
-            <Link href="/dashboard">Login</Link>
+        {/* Zone 3: 1 primary action + mobile drawer trigger */}
+        <div className="flex items-center gap-3 shrink-0">
+          <Button size="sm" asChild className="hidden sm:inline-flex">
+            <Link href="/calculator">Calculate Footprint</Link>
           </Button>
-          <Button size="sm" asChild>
-            <Link href="/dashboard">Get Started</Link>
-          </Button>
+
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                className="md:hidden"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="size-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-72">
+              <SheetHeader>
+                <SheetTitle className="text-left font-display">
+                  EcoTrack
+                </SheetTitle>
+              </SheetHeader>
+              <nav
+                aria-label="Mobile navigation"
+                className="mt-6 flex flex-col gap-3 px-4"
+              >
+                {navLinks.map((item) =>
+                  item.href.startsWith("/") ? (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      className="py-2.5 text-base font-medium text-foreground hover:text-primary transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      className="py-2.5 text-base font-medium text-foreground hover:text-primary transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  )
+                )}
+                <div className="pt-4">
+                  <Button asChild className="w-full">
+                    <Link href="/calculator" onClick={() => setOpen(false)}>
+                      Calculate Footprint
+                    </Link>
+                  </Button>
+                </div>
+              </nav>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
-    </nav>
+    </header>
   );
 };
 
